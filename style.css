@@ -1,0 +1,35 @@
+:root{--navy:#0a1331;--mid:#2b3f78;--mist:#e8ecf7;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 1.05rem/1.65 Outfit,"Century Gothic",sans-serif;color:var(--navy);background:var(--white)}
+.wrap{width:min(1080px,100% - 40px);margin:auto}
+header,footer,.hero{background:var(--navy);color:var(--white)}
+header .wrap,footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:12px 0}
+.logo{display:block;height:56px;max-width:100%}
+nav{display:flex;gap:24px;flex-wrap:wrap}
+nav a{color:var(--white);text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:6px}
+h1,h2,h3{font-weight:600;line-height:1.15}
+h1{font-size:clamp(2.4rem,6vw,4rem);margin-bottom:20px}
+h2{font-size:2rem;margin-bottom:24px}
+section{padding:72px 0}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:56px;align-items:center}
+.btn{display:inline-block;margin-top:28px;background:var(--white);color:var(--navy);padding:12px 28px;border-radius:40px;text-decoration:none;font-weight:600}
+button{font:inherit;cursor:pointer;border:1.5px solid var(--navy);background:var(--white);color:var(--navy);border-radius:40px;padding:8px 20px}
+button:hover{background:var(--mist)}
+button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
+.quiz{background:var(--white);color:var(--navy);padding:32px;border-radius:20px}
+.quiz div{display:grid;gap:10px;margin:18px 0}
+.quiz button{text-align:left}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px}
+.course{display:grid;grid-template-columns:1.2fr 2fr auto;gap:24px;padding:24px 0;border-top:1px solid #c5cde3;align-items:center}
+.course[hidden]{display:none}
+.course a{color:var(--navy);font-weight:600}
+.how{background:var(--mist)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;list-style-position:inside}
+.steps h3{display:inline}
+form{display:flex;gap:12px;flex-wrap:wrap}
+input{flex:1;min-width:220px;font:inherit;padding:11px 18px;border:1.5px solid var(--navy);border-radius:40px;color:var(--navy)}
+:focus-visible{outline:3px solid #6f8cff;outline-offset:2px}
+@media(max-width:760px){.two,.course,.steps{grid-template-columns:1fr}.course{gap:8px}section{padding:48px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
