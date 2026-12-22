@@ -8,4 +8,19 @@ $('[data-f]').forEach(b=>b.onclick=()=>{
  $('.course').forEach(c=>c.hidden=b.dataset.f!=='all'&&c.dataset.c!==b.dataset.f);
 });
 year.textContent=new Date().getFullYear();
-form.onsubmit=e=>{e.preventDefault();document.getElementById('status').textContent='Demo only: your email was not saved. Connect this form to a server.';};
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const out=document.getElementById('status'),btn=form.querySelector('button');
+ btn.disabled=true;
+ out.textContent='Signing you up...';
+ try{
+  const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.querySelector('input').value})});
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error);
+  form.reset();
+  out.textContent='Thanks! You are signed up for course updates.';
+ }catch(err){
+  out.textContent='Could not sign you up. Please try again later.';
+ }
+ btn.disabled=false;
+};
