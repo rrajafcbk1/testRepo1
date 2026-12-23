@@ -1,4 +1,6 @@
 // Default content, validation and Supabase storage
+const ensureSchema = require('./schema');
+
 const DEFAULTS = {
   meta: { title: 'Vidyastu | Learn by doing', description: '' },
   theme: { navy: '#0a1331', mid: '#2b3f78', mist: '#e8ecf7', white: '#ffffff' },
@@ -40,27 +42,34 @@ const env = name => String(process.env[name] || '').trim()
 
 // Turn a database failure into a fix the admin can act on. Never includes the key.
 function explain(status, text) {
-  if (/PGRST205|42P01/.test(text)) return 'The site_content table was not found. Run supabase.sql in the same Supabase project as SUPABASE_URL.';
+  if (/PGRST205|42P01/.test(text)) return 'The site_content table was not found. Check the Supabase connection in Vercel.';
   if (/42501/.test(text)) return 'Permission denied. Check that SUPABASE_SECRET_KEY is the secret key (not publishable or anon), and run the grant line in supabase.sql.';
   if (status === 401) return 'Supabase rejected the key. Copy the secret key from the same project as SUPABASE_URL.';
   return `Supabase returned ${status}: ${text.slice(0, 200)}`;
 }
 
-async function db(path, options = {}) {
+async function db(path, options = {}, retried = false) {
   const raw = env('SUPABASE_URL'), key = env('SUPABASE_SECRET_KEY');
-  const fail = hint => { throw Object.assign(new Error(hint), { hint }); };
+  const fail = (hint, status, body) => { throw Object.assign(new Error(hint), { hint, status, body }); };
   if (!raw || !key) fail('SUPABASE_URL or SUPABASE_SECRET_KEY is missing. Add it for this environment in Vercel, then redeploy.');
   if (key.startsWith('sb_publishable_')) fail('SUPABASE_SECRET_KEY holds the publishable key. Use the secret key (sb_secret_...).');
   let origin;
   try { origin = new URL(raw).origin; } catch { fail('SUPABASE_URL is not a web address. It should look like https://xxxx.supabase.co'); }
   if (new URL(origin).hostname === 'supabase.com') fail('SUPABASE_URL is a dashboard link. Use the Project URL, https://xxxx.supabase.co');
-  const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
-  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`; // older service_role keys
+  const headers = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...options.headers };
   let r;
   try { r = await fetch(`${origin}/rest/v1/${path}`, { ...options, headers }); }
   catch { fail('Could not reach Supabase. Check SUPABASE_URL for typos and that the project is not paused.'); }
-  if (!r.ok) fail(explain(r.status, await r.text()));
-  return r;
+  const body = await r.text();
+  if (!r.ok) {
+    // First request after connecting Supabase: create the tables if they are missing
+    if (!retried && (r.status === 404 || /PGRST205|42P01/.test(body))) {
+      try { await ensureSchema(); return await db(path, options, true); }
+      catch (err) { console.error('Supabase schema setup failed', err); }
+    }
+    fail(explain(r.status, body), r.status, body);
+  }
+  return { ok: true, status: r.status, body, json: () => Promise.resolve(body ? JSON.parse(body) : null) };
 }
 
 async function getContent() {
@@ -78,4 +87,4 @@ async function saveContent(input) {
   return data;
 }
 
-module.exports = { DEFAULTS, getContent, saveContent };
+module.exports = { DEFAULTS, getContent, saveContent, db };

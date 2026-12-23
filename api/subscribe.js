@@ -1,4 +1,6 @@
 // POST /api/subscribe  { "email": "..." }  -> saves the email in Supabase
+const { db } = require('./_lib/content');
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -15,29 +17,17 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
 
-  const fail = () => res.status(500).json({ error: 'Could not sign you up. Please try again later.' });
-  const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
-    console.error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY');
-    return fail();
-  }
-
   try {
-    const r = await fetch(`${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/subscribers`, {
+    // 409 = already subscribed; answer the same way so nobody can probe who is on the list
+    await db('subscribers', {
       method: 'POST',
-      headers: {
-        apikey: SUPABASE_SECRET_KEY,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal'
-      },
+      headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({ email })
     });
-    // 409 = already subscribed; answer the same way so nobody can probe who is on the list
-    if (r.ok || r.status === 409) return res.status(200).json({ ok: true });
-    console.error('Supabase error', r.status, await r.text());
-    return fail();
+    return res.status(200).json({ ok: true });
   } catch (err) {
-    console.error(err);
-    return fail();
+    if (err.status === 409) return res.status(200).json({ ok: true });
+    console.error('Subscribe error', err);
+    return res.status(500).json({ error: 'Could not sign you up. Please try again later.' });
   }
 };

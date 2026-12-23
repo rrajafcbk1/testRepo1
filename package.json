@@ -1,0 +1,7 @@
+{
+  "name": "vidyastu-website",
+  "private": true,
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
