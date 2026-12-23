@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vidyastu admin</title>
+<link rel="stylesheet" href="/css/style.css">
+<style>
+body{background:var(--mist)}
+main{width:min(760px,100% - 32px);margin:32px auto 110px}
+#login{max-width:360px;margin:12vh auto;display:grid;gap:12px}
+[hidden]{display:none!important}
+details,fieldset,#login{background:#fff;border:1px solid #c5cde3;border-radius:12px;padding:16px;margin-bottom:12px}
+#login{margin-top:12vh}
+summary{font-weight:600;cursor:pointer;text-transform:capitalize}
+label{display:block;margin-top:12px;font-size:.92rem}
+input,textarea,select{display:block;width:100%;font:inherit;padding:8px 12px;border:1px solid #9aa5c4;border-radius:8px}
+input[type=color]{height:44px;padding:4px}
+fieldset button{margin:12px 8px 0 0;padding:4px 14px}
+.add{margin-top:8px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#fff;padding:12px 16px;display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+#bar a{color:#fff}
+</style>
+</head>
+<body>
+<main>
+<form id="login" hidden>
+ <h2>Admin sign in</h2>
+ <label>User ID<input name="username" autocomplete="username" required></label>
+ <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+ <button>Sign in</button>
+ <p id="error" role="alert"></p>
+</form>
+<div id="editor"></div>
+</main>
+<div id="bar" hidden>
+ <button id="save">Publish changes</button>
+ <a href="/" target="_blank">View site</a>
+ <button id="logout">Sign out</button>
+ <span id="msg" role="status"></span>
+</div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

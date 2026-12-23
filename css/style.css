@@ -26,7 +26,7 @@ button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
 .course[hidden]{display:none}
 .course a{color:var(--navy);font-weight:600}
 .how{background:var(--mist)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;list-style-position:inside}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:32px;list-style-position:inside}
 .steps h3{display:inline}
 form{display:flex;gap:12px;flex-wrap:wrap}
 input{flex:1;min-width:220px;font:inherit;padding:11px 18px;border:1.5px solid var(--navy);border-radius:40px;color:var(--navy)}

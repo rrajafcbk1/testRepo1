@@ -1,0 +1,63 @@
+// Default content, validation and Supabase storage
+const DEFAULTS = {
+  meta: { title: 'Vidyastu | Learn by doing', description: '' },
+  theme: { navy: '#0a1331', mid: '#2b3f78', mist: '#e8ecf7', white: '#ffffff' },
+  header: { logo: '/assets/logo.png', logoAlt: 'Vidyastu home', nav: [
+    { label: 'Courses', href: '#courses' }, { label: 'How it works', href: '#how' }, { label: 'Join', href: '#join' }] },
+  hero: { heading: 'Learn it by trying it', text: 'Vidyastu is an online learning platform with short lessons, regular practice and feedback you can use.', button: 'Explore courses', buttonLink: '#courses' },
+  quiz: { question: 'Try a question: what is 15% of 200?', options: ['15', '30', '45'], correct: 1, prompt: 'Pick an answer.',
+    right: 'Correct. 10% is 20 and 5% is 10, so 15% is 30.', wrong: 'Not yet. Find 10% first, then add half of that.' },
+  courses: { heading: 'Find your course', allLabel: 'All',
+    categories: [{ id: 'school', label: 'School' }, { id: 'skills', label: 'Career skills' }],
+    items: [['Mathematics', 'school', 'Concepts and practice problems, from fractions to calculus.'],
+      ['Science', 'school', 'Physics, chemistry and biology explained with worked examples.'],
+      ['Web development', 'skills', 'Build pages with HTML, CSS and JavaScript.'],
+      ['Spoken English', 'skills', 'Everyday conversation, interviews and presentations.']]
+      .map(([title, category, text]) => ({ title, category, text, linkText: 'Join ' + title, link: '#join' })) },
+  how: { heading: 'How it works', steps: [
+    { title: 'Watch', text: 'Take a short lesson at your own pace.' },
+    { title: 'Practise', text: 'Answer questions while the idea is fresh.' },
+    { title: 'Review', text: 'See what you missed and try again.' }] },
+  join: { heading: 'Get course updates', placeholder: 'Your email address', button: 'Sign up', loading: 'Signing you up...',
+    success: 'Thanks! You are signed up for course updates.', error: 'Could not sign you up. Please try again later.' },
+  footer: { logoAlt: 'Vidyastu', copyright: 'Vidyastu. All rights reserved.' }
+};
+
+// Force saved data into the same shape as DEFAULTS
+function clean(value, shape) {
+  if (Array.isArray(shape)) return Array.isArray(value) ? value.slice(0, 50).map(v => clean(v, shape[0])) : shape;
+  if (typeof shape === 'object') {
+    return Object.fromEntries(Object.keys(shape).map(k => [k, clean(value == null ? undefined : value[k], shape[k])]));
+  }
+  if (typeof value !== typeof shape) return shape;
+  if (typeof value !== 'string') return value;
+  return value.slice(0, value.startsWith('data:image/') ? 500000 : 3000);
+}
+
+async function db(path, options = {}) {
+  const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) throw new Error('Missing SUPABASE_URL or SUPABASE_SECRET_KEY');
+  const r = await fetch(`${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/${path}`, {
+    ...options,
+    headers: { apikey: SUPABASE_SECRET_KEY, 'Content-Type': 'application/json', ...options.headers }
+  });
+  if (!r.ok) throw new Error(`Supabase ${r.status}: ${await r.text()}`);
+  return r;
+}
+
+async function getContent() {
+  const rows = await (await db('site_content?id=eq.1&select=data')).json();
+  return rows.length ? clean(rows[0].data, DEFAULTS) : DEFAULTS;
+}
+
+async function saveContent(input) {
+  const data = clean(input, DEFAULTS);
+  await db('site_content', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ id: 1, data, updated_at: new Date().toISOString() })
+  });
+  return data;
+}
+
+module.exports = { DEFAULTS, getContent, saveContent };
