@@ -13,6 +13,6 @@ module.exports = async (req, res) => {
     res.status(405).json({ error: 'Method not allowed.' });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Database error. Check that supabase.sql was run and the Supabase variables are set.' });
+    res.status(500).json({ error: err.hint || 'Something went wrong. Check the Vercel logs for /api/content.' });
   }
 };
