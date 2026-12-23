@@ -24,7 +24,12 @@ async function run() {
     process.env.POSTGRES_URL_NON_POOLING || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL || ''
   ).trim().replace(/^["']|["']$/g, '');
   if (!connectionString) throw new Error('POSTGRES_URL is missing. Connect Supabase to this Vercel project.');
-  const client = new Client({ connectionString, ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 10000 });
+  // pg treats sslmode=require as verify-full and rejects Supabase's cert chain;
+  // remove it and configure TLS explicitly.
+  const u = new URL(connectionString);
+  u.searchParams.delete('sslmode');
+  u.searchParams.delete('uselibpqcompat');
+  const client = new Client({ connectionString: u.toString(), ssl: { rejectUnauthorized: false }, connectionTimeoutMillis: 10000 });
   await client.connect();
   try {
     for (const sql of STATEMENTS) await client.query(sql);
